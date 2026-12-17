@@ -5,9 +5,8 @@
     {key:'theory',label:'THEORY',href:'#mip-part-a-theory',partA:true},
     {key:'procedure',label:'PROCEDURE',href:'#mip-part-a-procedure',partA:true},
     {key:'simulation',label:'SIMULATION',href:'simulation.html'},
-    {key:'learning',label:'LEARNING',href:'learning.html'},
     {key:'quiz',label:'QUIZ',href:'quiz.html'},
-    {key:'references',label:'REFERENCES',href:'references.html'}];
+    {key:'references',label:'RESULT',href:'references.html'}];
   var host=document.getElementById('mip-nav'); if(!host) return;
   var active=host.getAttribute('data-active');
   host.className='mip-nav'; host.setAttribute('aria-label','Virtual lab sections');

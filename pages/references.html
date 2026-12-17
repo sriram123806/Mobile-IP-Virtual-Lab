@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>References | Mobile IP Virtual Lab</title>
-  <meta name="description" content="Official RFC standards, textbooks, and educational resources for Mobile IPv4 and packet tunneling.">
+  <title>Result | Mobile IP Virtual Lab</title>
+  <meta name="description" content="Experiment result and student learning outcomes for the Mobile IP Virtual Laboratory.">
   <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,74 +87,34 @@
 
   <main class="lab-wrap">
     <header class="lab-hero"><div class="lab-hero-content">
-      <h1 class="lab-page-title">REFERENCES</h1>
-      <p class="lab-page-sub">Official Standards, Authoritative Textbooks &amp; Academic Learning Resources</p>
+      <h1 class="lab-page-title">RESULT</h1>
+      <p class="lab-page-sub">Experiment Result &amp; Student Learning Outcomes</p>
       <div class="lab-page-bar"></div>
+    </div></header>
+
+    <!-- 1. RESULT -->
+    <section class="lab-panel-white" aria-labelledby="res-main-h">
+      <h2 id="res-main-h">RESULT</h2>
+      <p style="font-size:1rem;color:#1e293b;line-height:1.75;margin:0;">
+        The Home Agent and Foreign Agent tunneling mechanism in Mobile IP was successfully studied, implemented, and demonstrated using the interactive virtual laboratory. Through real-time simulation, packet header transformation, NRZ-L digital bitstream visualization, and diagnostic troubleshooting scenarios, the seamless delivery of IP datagrams to a roaming Mobile Node without interrupting active transport connections was verified.
+      </p>
     </section>
 
-    <!-- 1. Official RFC Standards -->
-    <section class="lab-panel-white" aria-labelledby="ref-rfc-h">
-      <h2 id="ref-rfc-h">1. Official RFC Standards</h2>
-      <div class="mip-ref-list">
-        <div class="mip-ref">
-          <a href="https://tools.ietf.org/html/rfc5944" target="_blank" rel="noopener noreferrer">RFC 5944 &mdash; IP Mobility Support for IPv4, Revised</a>
-          <p>The core IETF standard specifying Mobile IPv4 entity operations, agent discovery, registration handshake, care-of addresses, and packet tunneling mechanisms. (Obsoletes RFC 3344 &amp; RFC 3220)</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://tools.ietf.org/html/rfc2003" target="_blank" rel="noopener noreferrer">RFC 2003 &mdash; IP Encapsulation within IP</a>
-          <p>Defines the IP-in-IP encapsulation protocol (IP Protocol 4), specifying how outer IP headers are constructed by the Home Agent and decapsulated by the Foreign Agent.</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://tools.ietf.org/html/rfc3024" target="_blank" rel="noopener noreferrer">RFC 3024 &mdash; Reverse Tunneling for Mobile IP, Revised</a>
-          <p>Specifies reverse tunneling from the visited network back through the Home Agent toward Correspondent Nodes, preventing packet drops by edge router ingress filtering.</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://tools.ietf.org/html/rfc3220" target="_blank" rel="noopener noreferrer">RFC 3220 &mdash; IP Mobility Support for IPv4</a>
-          <p>Foundational predecessor specification defining agent advertisement extensions, authentication extensions, and mobility binding maintenance.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Networking Textbooks -->
-    <section class="lab-panel-white" aria-labelledby="ref-books-h">
-      <h2 id="ref-books-h">2. Networking Textbooks</h2>
-      <div class="mip-ref-list">
-        <div class="mip-ref">
-          <b>Computer Networks (5th Edition)</b> &mdash; Andrew S. Tanenbaum &amp; David J. Wetherall (Pearson)
-          <p>Chapter 5 (The Network Layer): Provides comprehensive architectural analysis of network-layer mobility, routing for mobile hosts, and home agent binding tables.</p>
-        </div>
-        <div class="mip-ref">
-          <b>Data Communications and Networking (5th Edition)</b> &mdash; Behrouz A. Forouzan (McGraw-Hill)
-          <p>Chapters 19 &amp; 22: Covers network addressing, agent discovery, registration request/reply handshakes, and forward tunneling packet transformations.</p>
-        </div>
-        <div class="mip-ref">
-          <b>Computer Networking: A Top-Down Approach (8th Edition)</b> &mdash; James Kurose &amp; Keith Ross (Pearson)
-          <p>Chapter 6 (Wireless and Mobile Networks): Explains mobility principles, addressing and routing to mobile nodes, triangle routing overhead, and direct routing comparisons.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Educational Resources -->
-    <section class="lab-panel-white" aria-labelledby="ref-edu-h">
-      <h2 id="ref-edu-h">3. Educational Resources</h2>
-      <div class="mip-ref-list">
-        <div class="mip-ref">
-          <a href="https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/mob_ipv4/configuration/xe-16/mob-ipv4-xe-16-book.html" target="_blank" rel="noopener noreferrer">Cisco Systems &mdash; IP Mobility: Mobile IPv4 Configuration Guide</a>
-          <p>Technical deployment guide documenting Home Agent configuration, Foreign Agent services, and mobility binding verification on production routers.</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://datatracker.ietf.org/wg/mip4/about/" target="_blank" rel="noopener noreferrer">IETF &mdash; Mobility for IPv4 (mip4) Working Group</a>
-          <p>Official IETF archive containing charter documents, draft revisions, security considerations, and errata for IPv4 mobility standards.</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://en.wikipedia.org/wiki/Mobile_IP" target="_blank" rel="noopener noreferrer">Wikipedia &mdash; Mobile IP Architecture &amp; Taxonomy</a>
-          <p>Collaborative reference summarizing agent roles, registration flow diagrams, care-of address classification, and evolution to Mobile IPv6.</p>
-        </div>
-        <div class="mip-ref">
-          <a href="https://www.rfc-editor.org/" target="_blank" rel="noopener noreferrer">RFC Editor &mdash; Official Internet Standards Repository</a>
-          <p>Official searchable index for all published Requests for Comments defining core protocols of the Internet Protocol suite.</p>
-        </div>
-      </div>
+    <!-- 2. LEARNING OUTCOMES -->
+    <section class="lab-panel-white" aria-labelledby="res-outcomes-h">
+      <h2 id="res-outcomes-h">LEARNING OUTCOMES</h2>
+      <p style="font-size:0.96rem;color:#334155;margin:0 0 14px;line-height:1.6;">
+        Upon completing this virtual laboratory experiment, students have learned:
+      </p>
+      <ol style="margin:0;padding-left:22px;display:grid;gap:10px;color:#1e293b;font-size:0.96rem;line-height:1.6;">
+        <li>Mobile IP architecture and mobility management.</li>
+        <li>Roles and responsibilities of Home Agent and Foreign Agent.</li>
+        <li>Encapsulation, tunneling, and decapsulation.</li>
+        <li>Care-of Address and packet delivery.</li>
+        <li>Forward tunneling and reverse tunneling.</li>
+        <li>Packet transformation through interactive simulation.</li>
+        <li>Identification and troubleshooting of common Mobile IP communication failures.</li>
+      </ol>
     </section>
 
   </main>

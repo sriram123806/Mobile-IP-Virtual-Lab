@@ -347,9 +347,95 @@
         .trim();
     }
 
+    function retrieveRelevantReferences(query, limit) {
+      var refsKB = window.SHINCHI_KB_REFERENCES || [];
+      if (!refsKB.length) return [];
+      var maxRes = limit || 3;
+      var qNorm = normQuery(query);
+      var qStems = getTokens(query).stems;
+      var scored = [];
+
+      for (var ri = 0; ri < refsKB.length; ri++) {
+        var r = refsKB[ri];
+        var rScore = 0;
+        var rTitleNorm = normQuery(r.title);
+        var rDescNorm = normQuery(r.description);
+        var rCatNorm = normQuery(r.category);
+        var rTitleStems = getTokens(r.title).stems;
+        var rDescStems = getTokens(r.description).stems;
+        var rCatStems = getTokens(r.category).stems;
+
+        // Exact RFC number or title phrase match
+        var rfcMatch = qNorm.match(/\brfc\s*(\d{3,4})\b/);
+        if (rfcMatch && rTitleNorm.indexOf("rfc " + rfcMatch[1]) !== -1) {
+          rScore += 400;
+        }
+
+        // Keyword matching against collected reference metadata
+        var rKeywords = r.keywords || [];
+        for (var ki = 0; ki < rKeywords.length; ki++) {
+          var kwNorm = normQuery(rKeywords[ki]);
+          if (!kwNorm) continue;
+          if (kwNorm.length >= 3 && (" " + qNorm + " ").indexOf(" " + kwNorm + " ") !== -1) {
+            rScore += 140;
+          } else {
+            var kwStems = getTokens(kwNorm).stems;
+            for (var ksi = 0; ksi < kwStems.length; ksi++) {
+              if (qStems.indexOf(kwStems[ksi]) !== -1) {
+                rScore += 45;
+              }
+            }
+          }
+        }
+
+        // Title, category, and description stem overlap
+        for (var si = 0; si < qStems.length; si++) {
+          var st = qStems[si];
+          if (rTitleStems.indexOf(st) !== -1) rScore += 55;
+          if (rDescStems.indexOf(st) !== -1) rScore += 30;
+          if (rCatStems.indexOf(st) !== -1) rScore += 90;
+        }
+
+        if (rScore > 0) {
+          scored.push({ ref: r, score: rScore });
+        }
+      }
+
+      scored.sort(function (a, b) { return b.score - a.score; });
+
+      var results = [];
+      for (var i = 0; i < scored.length && results.length < maxRes; i++) {
+        results.push(scored[i].ref);
+      }
+
+      // If no specific match was found, provide core foundational references from the collected set
+      if (results.length === 0) {
+        var coreIds = ["REF-001", "REF-005", "REF-011"];
+        for (var ci = 0; ci < coreIds.length; ci++) {
+          for (var j = 0; j < refsKB.length; j++) {
+            if (refsKB[j].id === coreIds[ci] && results.length < maxRes) {
+              results.push(refsKB[j]);
+            }
+          }
+        }
+      }
+      return results;
+    }
+
+    function formatReferenceRecommendations(refs, introText) {
+      var out = introText + "\n\n";
+      for (var i = 0; i < refs.length; i++) {
+        var r = refs[i];
+        var heading = r.url ? ("[" + r.title + "](" + r.url + ")") : ("**" + r.title + "**");
+        out += "- " + heading + " *(" + r.category + ")*\n  " + r.description + "\n";
+      }
+      return out.trim();
+    }
+
     function getOfflineKBReply(query) {
       var greetingsKB = window.SHINCHI_KB_GREETINGS || [];
       var technicalKB = window.SHINCHI_KB_TECHNICAL || [];
+      var refsKB = window.SHINCHI_KB_REFERENCES || [];
 
       var qNorm = normQuery(query);
       if (!qNorm) {
@@ -395,6 +481,22 @@
                 "Use arrow keys to steer, Space to jump obstacles, and collect data bits to score!",
           data: { suggestions: ["What is Encapsulation?", "What is a Foreign Agent?", "What is a Home Agent?", "What is Reverse Tunneling?"] }
         };
+      }
+
+      // Special Reference / Book / RFC Recommendation query handling
+      if (refsKB.length && (
+        /\b(reference|references|textbook|textbooks|book|books|rfc\s*\d{3,4}|further reading|recommend|resources|cisco guide|ietf)\b/i.test(qNorm)
+      )) {
+        var matchedRefs = retrieveRelevantReferences(query, 4);
+        if (matchedRefs.length > 0) {
+          return {
+            text: formatReferenceRecommendations(
+              matchedRefs,
+              "Here are relevant standards, textbooks, and learning resources from our reference collection (note: external books and full RFC documents are linked for further study rather than fully indexed locally):"
+            ),
+            data: { suggestions: ["What is Mobile IP?", "Explain Encapsulation", "What is Reverse Tunneling?", "What is Triangular Routing?"] }
+          };
+        }
       }
 
       // 1. Evaluate Greetings / Casual Conversation
@@ -573,7 +675,19 @@
         };
       }
 
-      // Strict No Hallucination Fallback
+      // Intelligent Resource Recommendation Fallback when KB lacks sufficient information
+      var recRefs = retrieveRelevantReferences(query, 3);
+      if (recRefs.length > 0) {
+        return {
+          text: formatReferenceRecommendations(
+            recRefs,
+            "I could not find sufficient verified information in my local Mobile IP knowledge base to give you a complete answer. However, these official standards, textbooks, and resources from our lab references can help you explore this topic further:"
+          ),
+          data: { suggestions: ["What is Mobile IP?", "What is a Home Agent?", "What is Care-of Address?", "What is Triangle Routing?"] }
+        };
+      }
+
+      // Strict No Hallucination Fallback (if references list is unavailable)
       return {
         text: "I couldn't find information regarding that specific query in the current Mobile IP knowledge base. Please try asking about Home Agents, Foreign Agents, Care-of Addresses, Encapsulation, Tunneling, Registration, or Agent Discovery.",
         data: { suggestions: ["What is Mobile IP?", "What is a Home Agent?", "What is Care-of Address?", "What is Triangle Routing?"] }

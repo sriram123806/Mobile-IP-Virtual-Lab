@@ -740,6 +740,116 @@
       color: #1e3a8a;
       line-height: 1.55;
     }
+
+    /* Troubleshooting Study Cases - Stacked Book-like Panels (Transferred from Learning Page) */
+    .cases-stacked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .case-book-panel {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border-radius: 12px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      box-shadow: 0 4px 16px rgba(4, 10, 28, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: all 0.22s ease;
+    }
+    .case-book-panel:hover {
+      transform: translateX(4px);
+      border-color: #56B8E8;
+      box-shadow: 0 6px 18px rgba(10,15,36,0.12);
+    }
+    .case-book-badge {
+      flex-shrink: 0;
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #101a35, #1e293b);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(16,26,53,0.22);
+    }
+    .case-book-badge .badge-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #38bdf8;
+      font-family: 'Cinzel', Georgia, serif;
+    }
+    .case-book-badge .badge-lbl {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .case-book-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .case-book-content h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: #0f172a !important;
+      font-weight: 700;
+    }
+    .case-book-content p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #475569 !important;
+      line-height: 1.5;
+    }
+    .case-book-action {
+      flex-shrink: 0;
+    }
+    .case-view-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff !important;
+      text-decoration: none !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.3);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .case-view-btn:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37,99,235,0.4);
+    }
+    @media (max-width: 768px) {
+      .case-book-panel {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 16px;
+      }
+      .case-book-action {
+        width: 100%;
+      }
+      .case-view-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body class="lab-page">
@@ -971,6 +1081,90 @@
         <div id="mip-packet" style="display:none;"></div>
       </div>
 
+    </section>
+
+    <!-- Study Cases Section (Transferred from Learning Page) -->
+    <section class="lab-panel-dark" aria-labelledby="study-cases-h" id="study-cases">
+      <h2 id="study-cases-h">Troubleshooting Study Cases</h2>
+
+      <div class="cases-stacked-list">
+
+        <!-- Case 1 -->
+        <article class="case-book-panel" id="case-card-1">
+          <div class="case-book-badge">
+            <span class="badge-num">01</span>
+            <span class="badge-lbl">CASE</span>
+          </div>
+          <div class="case-book-content">
+            <h3>Home Agent Cannot Find Mobile Node</h3>
+            <p>Packets reach the home network, but the Home Agent has no valid mobility binding for the Mobile Node, causing datagrams to be dropped or misrouted.</p>
+          </div>
+          <div class="case-book-action">
+            <a class="case-view-btn" href="case-1.html" aria-label="View case 1 details">VIEW CASE 1 &rarr;</a>
+          </div>
+        </article>
+
+        <!-- Case 2 -->
+        <article class="case-book-panel" id="case-card-2">
+          <div class="case-book-badge">
+            <span class="badge-num">02</span>
+            <span class="badge-lbl">CASE</span>
+          </div>
+          <div class="case-book-content">
+            <h3>Foreign Agent Registration Failure</h3>
+            <p>The Mobile Node attempts attachment in a foreign network, but the Foreign Agent refuses or fails to relay registration, preventing Care-of Address binding.</p>
+          </div>
+          <div class="case-book-action">
+            <a class="case-view-btn" href="case-2.html" aria-label="View case 2 details">VIEW CASE 2 &rarr;</a>
+          </div>
+        </article>
+
+        <!-- Case 3 -->
+        <article class="case-book-panel" id="case-card-3">
+          <div class="case-book-badge">
+            <span class="badge-num">03</span>
+            <span class="badge-lbl">CASE</span>
+          </div>
+          <div class="case-book-content">
+            <h3>Encapsulation Failure at Home Agent</h3>
+            <p>The Home Agent successfully intercepts the datagram but fails to construct or transmit the outer IP-in-IP tunnel packet toward the Care-of Address.</p>
+          </div>
+          <div class="case-book-action">
+            <a class="case-view-btn" href="case-3.html" aria-label="View case 3 details">VIEW CASE 3 &rarr;</a>
+          </div>
+        </article>
+
+        <!-- Case 4 -->
+        <article class="case-book-panel" id="case-card-4">
+          <div class="case-book-badge">
+            <span class="badge-num">04</span>
+            <span class="badge-lbl">CASE</span>
+          </div>
+          <div class="case-book-content">
+            <h3>Decapsulation Failure at Foreign Agent</h3>
+            <p>Tunneled packets arrive at the Foreign Agent, but the outer header cannot be stripped or visitor list validation fails, dropping the inner datagram.</p>
+          </div>
+          <div class="case-book-action">
+            <a class="case-view-btn" href="case-4.html" aria-label="View case 4 details">VIEW CASE 4 &rarr;</a>
+          </div>
+        </article>
+
+        <!-- Case 5 -->
+        <article class="case-book-panel" id="case-card-5">
+          <div class="case-book-badge">
+            <span class="badge-num">05</span>
+            <span class="badge-lbl">CASE</span>
+          </div>
+          <div class="case-book-content">
+            <h3>Mobile Node Moves During Transmission</h3>
+            <p>The Mobile Node transitions between foreign links mid-transfer while packets are in flight, causing datagrams sent to the old Care-of Address to be lost.</p>
+          </div>
+          <div class="case-book-action">
+            <a class="case-view-btn" href="case-5.html" aria-label="View case 5 details">VIEW CASE 5 &rarr;</a>
+          </div>
+        </article>
+
+      </div>
     </section>
 
   </main>

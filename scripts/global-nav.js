@@ -12,9 +12,8 @@
     { key: 'procedure',  label: 'PROCEDURE',  href: 'procedure.html' },
     { key: 'simulation', label: 'SIMULATION', href: 'simulation.html' },
     { key: 'game',       label: 'GAME',       href: 'game.html' },
-    { key: 'learning',   label: 'LEARNING',   href: 'learning.html' },
     { key: 'quiz',       label: 'QUIZ',       href: 'quiz.html' },
-    { key: 'references', label: 'REFERENCES', href: 'references.html' }
+    { key: 'references', label: 'RESULT',     href: 'references.html' }
   ];
 
   /* ---- Build nav ---- */
