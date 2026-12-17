@@ -947,15 +947,19 @@
     }
     .s3-packet-layout {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
+      align-items: stretch;
     }
     .s3-seg-box {
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       font-size: 0.78rem;
-      line-height: 1.45;
+      line-height: 1.5;
+      min-width: 0;
+      overflow: hidden;
+      word-wrap: break-word;
     }
     .s3-seg-outer {
       background: rgba(15, 23, 42, 0.9);
@@ -974,10 +978,13 @@
     }
     .s3-seg-bits {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      word-break: break-all;
-      margin-top: 5px;
-      opacity: 0.92;
+      font-size: 0.73rem;
+      line-height: 1.55;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      margin-top: 6px;
+      opacity: 0.94;
       color: #cbd5e1;
     }
     .s3-stage-nav {
@@ -1171,7 +1178,7 @@
             <div class="pkt-step-title">Original Packet <span class="pkt-sub">(from CN)</span></div>
             <div class="pkt-blocks-wrap">
               <div class="pkt-block block-ip" id="blk-orig-ip">IP Header<br><small>(CN &rarr; MN)</small></div>
-              <div class="pkt-block block-data" id="blk-orig-data">Data<br><b id="blk-data-text">"HELLO"</b></div>
+              <div class="pkt-block block-data" id="blk-orig-data">Data<br><b id="blk-data-text">&mdash;</b></div>
             </div>
             <div class="pkt-step-desc">Data created at Correspondent Node</div>
           </div>
@@ -1211,7 +1218,7 @@
             <div class="pkt-step-title">Decapsulation at FA</div>
             <div class="pkt-blocks-wrap">
               <div class="pkt-block block-ip" id="blk-decap-ip">IP Header<br><small>(CN &rarr; MN)</small></div>
-              <div class="pkt-block block-data" id="blk-decap-data">Data<br><b id="blk-data-text2">"HELLO"</b></div>
+              <div class="pkt-block block-data" id="blk-decap-data">Data<br><b id="blk-data-text2">&mdash;</b></div>
             </div>
             <div class="pkt-step-desc">Foreign Agent removes the outer header.</div>
           </div>
@@ -1654,19 +1661,31 @@
       return { bytes: b, checksum: hex4(ck) };
     }
 
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
     function toAsciiChars(msg) {
-      var clean = String(msg || 'HELLO');
+      var clean = String(msg == null ? '' : msg);
+      if (!clean.length) return { error: 'Enter a transmission message in Network Configuration above.' };
       var out = [];
       for (var i = 0; i < clean.length; i++) {
-        var code = clean.charCodeAt(i) & 255;
+        var code = clean.charCodeAt(i);
+        if (code > 127) {
+          return { error: 'Unsupported non-ASCII character "' + clean.charAt(i) + '" (code ' + code + '). Use standard ASCII (0-127) only.' };
+        }
         out.push({ ch: clean.charAt(i), code: code, bin: pad8(code) });
       }
-      return out;
+      return { chars: out };
     }
 
     function serializeMobileIPPacket(stageNum, msg) {
-      var text = (msg && msg.length) ? msg : 'HELLO';
-      var chars = toAsciiChars(text);
+      var text = String(msg == null ? '' : msg);
+      var parsed = toAsciiChars(text);
+      if (parsed.error) {
+        return { error: parsed.error, stage: stageNum, msg: text, fullBits: '', segments: [] };
+      }
+      var chars = parsed.chars;
       var payloadBytes = chars.map(function (c) { return c.code; });
       var payloadBits = chars.map(function (c) { return c.bin; }).join('');
       var innerTotal = 20 + payloadBytes.length;
@@ -1684,7 +1703,7 @@
         segments.push({
           type: 'outer',
           label: 'Outer IP Header (RFC 2003)',
-          summary: '192.0.2.1 (HA) → 198.51.100.1 (CoA) | Proto 4 | TTL 64 | Len ' + (20 + innerTotal) + 'B | Cksum ' + outer.checksum,
+          summary: 'Src: 192.0.2.1 (HA) &rarr; Dst: 198.51.100.1 (CoA) | Proto: 4 | TTL: 64 | Len: ' + (20 + innerTotal) + 'B | Cksum: ' + outer.checksum,
           bytes: outer.bytes,
           bits: outerBits,
           hex: outer.bytes.map(hex2).join(' ')
@@ -1694,7 +1713,7 @@
       segments.push({
         type: 'inner',
         label: 'Original IP Header',
-        summary: '203.0.113.10 (CN) → 192.0.2.50 (MN) | Proto 253 | TTL ' + innerTtl + ' | Len ' + innerTotal + 'B | Cksum ' + inner.checksum,
+        summary: 'Src: 203.0.113.10 (CN) &rarr; Dst: 192.0.2.50 (MN) | Proto: 253 | TTL: ' + innerTtl + ' | Len: ' + innerTotal + 'B | Cksum: ' + inner.checksum,
         bytes: inner.bytes,
         bits: innerBits,
         hex: inner.bytes.map(hex2).join(' ')
@@ -1702,8 +1721,8 @@
 
       segments.push({
         type: 'payload',
-        label: 'Payload ("' + text + '")',
-        summary: payloadBytes.length + ' bytes (' + payloadBits.length + ' bits) ASCII',
+        label: 'Payload ("' + escapeHtml(text) + '")',
+        summary: payloadBytes.length + ' bytes / ' + payloadBits.length + ' bits (8-bit ASCII)',
         bytes: payloadBytes,
         bits: payloadBits,
         hex: payloadBytes.map(hex2).join(' ')
@@ -1716,6 +1735,8 @@
         chars: chars,
         hasOuter: hasOuter,
         outer: outer,
+        outerTotal: hasOuter ? (20 + innerTotal) : innerTotal,
+        innerTotal: innerTotal,
         inner: inner,
         innerTtl: innerTtl,
         segments: segments,
@@ -1730,7 +1751,7 @@
 
     var s3State = {
       stage: 1,
-      msg: 'HELLO',
+      msg: '',
       packet: null,
       bitCursor: 0,
       running: false,
@@ -1746,9 +1767,9 @@
 
     function getActiveMessage() {
       var mipInp = document.getElementById('mip-input');
-      var simMsg = (window.MIP_SIM && window.MIP_SIM.state && window.MIP_SIM.state.msg) || '';
-      var v = (mipInp && mipInp.value.trim()) || simMsg.trim() || 'HELLO';
-      return v;
+      if (mipInp && mipInp.value.length > 0) return mipInp.value;
+      if (window.MIP_SIM && window.MIP_SIM.state && window.MIP_SIM.state.msg) return window.MIP_SIM.state.msg;
+      return '';
     }
 
     function highlightStageCard(stageNum) {
@@ -1769,40 +1790,49 @@
       }
       var d1 = document.getElementById('blk-data-text');
       var d2 = document.getElementById('blk-data-text2');
-      if (d1) d1.textContent = '"' + s3State.msg + '"';
-      if (d2) d2.textContent = '"' + s3State.msg + '"';
+      var disp = s3State.msg ? ('"' + s3State.msg + '"') : '—';
+      if (d1) d1.textContent = disp;
+      if (d2) d2.textContent = disp;
     }
 
     function renderPacketDetails() {
       var pkt = s3State.packet;
       var meta = STAGE_META[s3State.stage] || STAGE_META[1];
-      if (!pkt) return;
-
       var stEl = document.getElementById('s3-tele-stage');
       var tyEl = document.getElementById('s3-tele-type');
       var hdEl = document.getElementById('s3-tele-hdr');
+      var segEl = document.getElementById('s3-packet-segments');
+
+      if (!pkt || pkt.error) {
+        if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 5 \u2013 ' + meta.name;
+        if (tyEl) tyEl.textContent = pkt && pkt.error ? 'Invalid ASCII Input' : 'Waiting for Transmission Message (0 bytes / 0 bits)';
+        if (hdEl) hdEl.innerHTML = '<span style="color:#fda4af;">' + escapeHtml((pkt && pkt.error) || 'Enter a message in Network Configuration above.') + '</span>';
+        if (segEl) segEl.innerHTML = '';
+        updateBitTelemetry();
+        return;
+      }
+
       if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 5 \u2013 ' + meta.name;
       if (tyEl) tyEl.textContent = meta.type + ' (' + (pkt.fullBits.length / 8) + ' bytes / ' + pkt.fullBits.length + ' bits)';
       if (hdEl) {
         hdEl.innerHTML = pkt.hasOuter
-          ? '<b>Outer:</b> 192.0.2.1 &rarr; 198.51.100.1 (Proto 4)<br><b>Inner:</b> 203.0.113.10 &rarr; 192.0.2.50 (TTL: ' + pkt.innerTtl + ')'
-          : '<b>Inner:</b> 203.0.113.10 &rarr; 192.0.2.50 (Proto 253, TTL: ' + pkt.innerTtl + ')';
+          ? '<b>Outer:</b> 192.0.2.1 &rarr; 198.51.100.1 | Proto: 4 | TTL: 64 | Len: ' + pkt.outerTotal + 'B | Cksum: ' + pkt.outer.checksum +
+            '<br><b>Inner:</b> 203.0.113.10 &rarr; 192.0.2.50 | Proto: 253 | TTL: ' + pkt.innerTtl + ' | Len: ' + pkt.innerTotal + 'B | Cksum: ' + pkt.inner.checksum
+          : '<b>Inner:</b> 203.0.113.10 &rarr; 192.0.2.50 | Proto: 253 | TTL: ' + pkt.innerTtl + ' | Len: ' + pkt.innerTotal + 'B | Cksum: ' + pkt.inner.checksum;
       }
 
-      // Serialized packet segment boxes (Outer IP Header, Original IP Header, Payload)
-      var segEl = document.getElementById('s3-packet-segments');
+      // Serialized packet segment boxes (Complete binary bits, auto-wrapping inside each box)
       if (segEl) {
         segEl.innerHTML = pkt.segments.map(function (seg) {
           var cls = seg.type === 'outer' ? 's3-seg-outer' : (seg.type === 'inner' ? 's3-seg-inner' : 's3-seg-payload');
           var groupedBits = seg.bits.match(/.{1,8}/g).join(' ');
-          var previewBits = groupedBits.length > 72 ? groupedBits.slice(0, 72) + ' ...' : groupedBits;
           var line2 = seg.type === 'payload'
-            ? ('ASCII: ' + seg.hex + ' &bull; ' + seg.summary)
+            ? ('ASCII Hex: ' + seg.hex + ' &bull; ' + seg.summary)
             : seg.summary;
           return '<div class="s3-seg-box ' + cls + '">' +
             '<div><b>' + seg.label + '</b> (' + seg.bytes.length + 'B / ' + seg.bits.length + ' bits)</div>' +
-            '<div style="font-size:0.73rem;opacity:0.92;margin-top:2px;">' + line2 + '</div>' +
-            '<div class="s3-seg-bits">' + previewBits + '</div>' +
+            '<div style="font-size:0.73rem;opacity:0.92;margin-top:3px;">' + line2 + '</div>' +
+            '<div class="s3-seg-bits">' + groupedBits + '</div>' +
             '</div>';
         }).join('');
       }
@@ -1814,7 +1844,12 @@
       var pkt = s3State.packet;
       var el = document.getElementById('s3-tele-bit');
       var progEl = document.getElementById('s3-tele-prog');
-      if (!pkt || !el) return;
+      if (!el) return;
+      if (!pkt || pkt.error || !pkt.fullBits.length) {
+        el.textContent = '0 / 0 bits (0.00%)';
+        if (progEl) progEl.style.width = '0%';
+        return;
+      }
       var total = pkt.fullBits.length;
       var idx = Math.min(Math.floor(s3State.bitCursor), total);
       var pct = total ? ((idx / total) * 100) : 0;
@@ -1827,7 +1862,8 @@
       var bPause = document.getElementById('s3-btn-pause');
       var bPrev = document.getElementById('s3-btn-prev');
       var bNext = document.getElementById('s3-btn-next');
-      if (bRun) bRun.disabled = s3State.running && !s3State.paused;
+      var hasValid = !!(s3State.packet && !s3State.packet.error && s3State.packet.fullBits.length > 0);
+      if (bRun) bRun.disabled = !hasValid || (s3State.running && !s3State.paused);
       if (bPause) bPause.disabled = !s3State.running || s3State.paused;
       if (bPrev) bPrev.disabled = s3State.stage <= 1;
       if (bNext) bNext.disabled = s3State.stage >= 5;
@@ -1843,15 +1879,22 @@
     }
 
     function drawNrzlWaveform() {
-      if (!waveCanvas || !wCtx || !s3State.packet) return;
+      if (!waveCanvas || !wCtx) return;
       var dpr = window.devicePixelRatio || 1;
       var w = waveCanvas.width / dpr;
       var h = waveCanvas.height / dpr;
       wCtx.clearRect(0, 0, w, h);
 
+      if (!s3State.packet || s3State.packet.error || !s3State.packet.fullBits.length) {
+        wCtx.fillStyle = '#94a3b8';
+        wCtx.font = '600 13px sans-serif';
+        wCtx.textAlign = 'center';
+        wCtx.fillText((s3State.packet && s3State.packet.error) || 'Enter an ASCII message in Network Configuration above to generate the NRZ-L bitstream.', w / 2, h / 2 + 4);
+        return;
+      }
+
       var bits = s3State.packet.fullBits;
       var total = bits.length;
-      if (!total) return;
 
       var curIdx = Math.min(Math.floor(s3State.bitCursor), total);
       var winSize = Math.min(36, total);
