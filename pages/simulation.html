@@ -95,31 +95,43 @@
       letter-spacing: 0.03em;
     }
 
-    /* A. Packet Transformation Cards */
+    /* A. Packet Transformation Cards (7-Stage Horizontal Scrollable Sequence) */
     .pkt-transform-row {
       display: flex;
       align-items: stretch;
-      justify-content: space-between;
-      gap: 6px;
-      overflow-x: visible;
+      justify-content: flex-start;
+      gap: 8px;
+      overflow-x: auto;
       overflow-y: visible !important;
       max-height: none !important;
       height: auto !important;
-      padding: 6px 2px 14px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      padding: 8px 4px 14px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 23, 42, 0.6);
     }
     .pkt-transform-row::-webkit-scrollbar {
-      display: none;
+      height: 7px;
+    }
+    .pkt-transform-row::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+    }
+    .pkt-transform-row::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.55);
+      border-radius: 999px;
+    }
+    .pkt-transform-row::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.85);
     }
     .pkt-step-card {
-      flex: 1 1 0;
-      min-width: 0;
-      max-width: 220px;
+      flex: 0 0 198px;
+      min-width: 198px;
+      max-width: 198px;
       background: rgba(15, 23, 42, 0.8);
       border: 1.5px solid rgba(56, 189, 248, 0.3);
       border-radius: 16px;
-      padding: 12px 6px;
+      padding: 12px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -129,6 +141,14 @@
       overflow: visible !important;
       max-height: none !important;
       height: auto !important;
+    }
+    .pkt-reg-icon, .pkt-bind-icon {
+      width: 100%;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
     }
     .pkt-step-card.is-active-step {
       border-color: #00f0ff;
@@ -1023,6 +1043,80 @@
     .pkt-step-card {
       cursor: pointer;
     }
+
+    /* 3-Row Signal Transmission & Digital Bitstream */
+    .s3-wave-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .s3-wave-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .s3-wave-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .s3-wave-label-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .s3-wave-label-card.is-cyan {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .s3-wave-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #c4b5fd;
+    }
+    .s3-wave-label-card.is-cyan .s3-wave-icon {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #67e8f9;
+    }
+    .s3-wave-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+    .s3-wave-sub {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .s3-wave-canvas-box {
+      position: relative;
+      width: 100%;
+      background: rgba(5, 10, 25, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+    }
+    .s3-wave-canvas-box canvas {
+      width: 100%;
+      display: block;
+    }
   </style>
 </head>
 <body class="lab-page">
@@ -1185,8 +1279,45 @@
 
           <div class="pkt-arrow">&rarr;</div>
 
-          <!-- Card 2: Encapsulation at HA -->
+          <!-- Card 2: Mobile IP Registration (NEW) -->
           <div class="pkt-step-card" id="pkt-card-2">
+            <div class="pkt-step-title">Mobile IP Registration</div>
+            <div class="pkt-reg-icon" aria-hidden="true">
+              <svg width="68" height="52" viewBox="0 0 68 52" fill="none">
+                <rect x="4" y="6" width="52" height="36" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="17" cy="21" r="5" fill="#60a5fa"/>
+                <path d="M10 34c0-4 3-6 7-6s7 2 7 6" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+                <line x1="29" y1="18" x2="48" y2="18" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="29" y1="25" x2="45" y2="25" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="29" y1="32" x2="40" y2="32" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="53" cy="37" r="10" fill="#10b981" stroke="#064e3b" stroke-width="2"/>
+                <path d="M48.5 37l3 3 6-6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="pkt-step-desc">MN requests CoA registration via FA; HA validates and replies.</div>
+          </div>
+
+          <div class="pkt-arrow">&rarr;</div>
+
+          <!-- Card 3: HA Binding Check (NEW) -->
+          <div class="pkt-step-card" id="pkt-card-3">
+            <div class="pkt-step-title">HA Binding Check</div>
+            <div class="pkt-bind-icon" aria-hidden="true">
+              <svg width="68" height="52" viewBox="0 0 68 52" fill="none">
+                <ellipse cx="28" cy="13" rx="18" ry="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+                <path d="M10 13v24c0 3.3 8 6 18 6s18-2.7 18-6V13" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+                <path d="M10 25c0 3.3 8 6 18 6s18-2.7 18-6" stroke="#64748b" stroke-width="1.8"/>
+                <circle cx="46" cy="29" r="10" fill="#0b1736" stroke="#38bdf8" stroke-width="2.4"/>
+                <line x1="53" y1="36" x2="61" y2="44" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="pkt-step-desc">HA checks binding table, retrieves CoA &amp; prepares tunneling.</div>
+          </div>
+
+          <div class="pkt-arrow">&rarr;</div>
+
+          <!-- Card 4: Encapsulation at HA -->
+          <div class="pkt-step-card" id="pkt-card-4">
             <div class="pkt-step-title">Encapsulation at HA</div>
             <div class="pkt-blocks-stacked">
               <div class="pkt-block block-outer" id="blk-encap-outer">Outer IP Header<br><small>(HA &rarr; CoA)</small></div>
@@ -1199,8 +1330,8 @@
 
           <div class="pkt-arrow">&rarr;</div>
 
-          <!-- Card 3: Tunneling (HA -> FA) -->
-          <div class="pkt-step-card" id="pkt-card-3">
+          <!-- Card 5: Tunneling (HA -> FA) -->
+          <div class="pkt-step-card" id="pkt-card-5">
             <div class="pkt-step-title">Tunneling (HA &rarr; FA)</div>
             <div class="pkt-tunnel-cylinder">
               <div class="tunnel-inner-pkt">
@@ -1213,8 +1344,8 @@
 
           <div class="pkt-arrow">&rarr;</div>
 
-          <!-- Card 4: Decapsulation at FA -->
-          <div class="pkt-step-card" id="pkt-card-4">
+          <!-- Card 6: Decapsulation at FA -->
+          <div class="pkt-step-card" id="pkt-card-6">
             <div class="pkt-step-title">Decapsulation at FA</div>
             <div class="pkt-blocks-wrap">
               <div class="pkt-block block-ip" id="blk-decap-ip">IP Header<br><small>(CN &rarr; MN)</small></div>
@@ -1225,8 +1356,8 @@
 
           <div class="pkt-arrow">&rarr;</div>
 
-          <!-- Card 5: Delivery to MN -->
-          <div class="pkt-step-card" id="pkt-card-5">
+          <!-- Card 7: Delivery to MN -->
+          <div class="pkt-step-card" id="pkt-card-7">
             <div class="pkt-step-title">Delivery to MN</div>
             <div class="pkt-laptop-icon">
               <div class="laptop-screen">
@@ -1243,11 +1374,11 @@
       <div class="s3-telemetry-grid">
         <div class="s3-tele-card">
           <div class="s3-tele-lbl">Current Stage</div>
-          <div class="s3-tele-val s3-tele-stage-val" id="s3-tele-stage">Stage 1 / 5 &ndash; Original Packet (from CN)</div>
+          <div class="s3-tele-val s3-tele-stage-val" id="s3-tele-stage">Stage 1 / 7 &ndash; Original Packet (from CN)</div>
         </div>
         <div class="s3-tele-card">
           <div class="s3-tele-lbl">Packet Type</div>
-          <div class="s3-tele-val" id="s3-tele-type">Original IPv4 Packet (25 bytes / 200 bits)</div>
+          <div class="s3-tele-val" id="s3-tele-type">Original IPv4 Packet (0 bytes / 0 bits)</div>
         </div>
         <div class="s3-tele-card">
           <div class="s3-tele-lbl">Active Header Fields</div>
@@ -1255,7 +1386,7 @@
         </div>
         <div class="s3-tele-card">
           <div class="s3-tele-lbl">Transmitting Bit &amp; Progress</div>
-          <div class="s3-tele-val" id="s3-tele-bit">0 / 200 bits (0.00%)</div>
+          <div class="s3-tele-val" id="s3-tele-bit">0 / 0 bits (0.00%)</div>
           <div class="s3-prog-track"><div class="s3-prog-fill" id="s3-tele-prog"></div></div>
         </div>
       </div>
@@ -1263,18 +1394,73 @@
       <!-- Packet Information Panels (Outer IP Header, Original IP Header, Payload) -->
       <div class="s3-packet-layout" id="s3-packet-segments"></div>
 
-      <!-- Subsection B: Digital Bitstream -->
+      <!-- Subsection B: Signal Transmission & Digital Bitstream (3 Continuous Waveforms) -->
       <div class="session3-box" style="margin-bottom:0;">
-        <div class="session3-pill" style="margin-bottom:12px;">Digital Bitstream (NRZ-L Encoding)</div>
+        <div class="session3-pill" style="margin-bottom:12px;">Signal Transmission &amp; Digital Bitstream</div>
 
-        <!-- Synchronized NRZ-L Waveform Canvas -->
-        <div style="position:relative;width:100%;background:rgba(5,10,25,0.75);border:1px solid rgba(0,240,255,0.25);border-radius:14px;overflow:hidden;padding:12px 16px;">
-          <canvas id="s3-nrzl-wave" height="150" style="width:100%;display:block;"></canvas>
-          <div class="bit-legend">
-            <span class="leg-item"><span class="leg-swatch leg-tx"></span> Transmitted Bits</span>
-            <span class="leg-item"><span class="leg-swatch leg-up"></span> Upcoming Bits</span>
+        <div class="s3-wave-stack">
+          <!-- Row 1: Radio / Carrier & Modulated Signal -->
+          <div class="s3-wave-row">
+            <div class="s3-wave-label-card">
+              <div class="s3-wave-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                  <circle cx="12" cy="19" r="1"/>
+                </svg>
+              </div>
+              <div>
+                <div class="s3-wave-title">Mobile &rarr; Router</div>
+                <div class="s3-wave-sub">(Wireless Link)<br>Carrier + Modulated Signal</div>
+              </div>
+            </div>
+            <div class="s3-wave-canvas-box">
+              <canvas id="s3-rf-wave" height="74"></canvas>
+            </div>
+          </div>
+
+          <!-- Row 2: Digital Bitstream (NRZ-L Encoding) -->
+          <div class="s3-wave-row">
+            <div class="s3-wave-label-card is-cyan">
+              <div class="s3-wave-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+              </div>
+              <div>
+                <div class="s3-wave-title">Digital Bitstream</div>
+                <div class="s3-wave-sub">(NRZ-L Encoding)<br>Packet Bits</div>
+              </div>
+            </div>
+            <div class="s3-wave-canvas-box">
+              <canvas id="s3-nrzl-wave" height="82"></canvas>
+            </div>
+          </div>
+
+          <!-- Row 3: Full Packet Bitstream -->
+          <div class="s3-wave-row">
+            <div class="s3-wave-label-card">
+              <div class="s3-wave-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                </svg>
+              </div>
+              <div>
+                <div class="s3-wave-title">Full Packet Bitstream</div>
+                <div class="s3-wave-sub" id="s3-full-wave-sub">(Original Packet)<br>Header + Payload</div>
+              </div>
+            </div>
+            <div class="s3-wave-canvas-box">
+              <canvas id="s3-full-wave" height="76"></canvas>
+            </div>
           </div>
         </div>
+
         <canvas id="mip-wave" height="10" style="display:none;"></canvas>
         <div id="mip-binary-out" style="display:none;"></div>
         <div id="mip-packet" style="display:none;"></div>
@@ -1610,10 +1796,12 @@
     var STAGE_META = [
       null,
       { num: 1, name: 'Original Packet (from CN)', type: 'Original IPv4 Packet' },
-      { num: 2, name: 'Encapsulation at HA',       type: 'Encapsulated IP-in-IP Packet' },
-      { num: 3, name: 'Tunneling (HA → FA)',       type: 'Encapsulated IP-in-IP Packet' },
-      { num: 4, name: 'Decapsulation at FA',       type: 'Decapsulated Original Packet' },
-      { num: 5, name: 'Delivery to MN',            type: 'Original IPv4 Packet' }
+      { num: 2, name: 'Mobile IP Registration',    type: 'Registration & CoA Binding (Original Packet)' },
+      { num: 3, name: 'HA Binding Check',          type: 'Mobility Binding Lookup (Original Packet)' },
+      { num: 4, name: 'Encapsulation at HA',       type: 'Encapsulated IP-in-IP Packet' },
+      { num: 5, name: 'Tunneling (HA → FA)',       type: 'Encapsulated IP-in-IP Packet' },
+      { num: 6, name: 'Decapsulation at FA',       type: 'Decapsulated Original Packet' },
+      { num: 7, name: 'Delivery to MN',            type: 'Original IPv4 Packet' }
     ];
 
     function pad8(n) {
@@ -1689,12 +1877,12 @@
       var payloadBytes = chars.map(function (c) { return c.code; });
       var payloadBits = chars.map(function (c) { return c.bin; }).join('');
       var innerTotal = 20 + payloadBytes.length;
-      var innerTtl = (stageNum <= 1) ? 64 : (stageNum <= 4 ? 63 : 62);
+      var innerTtl = (stageNum <= 3) ? 64 : (stageNum <= 6 ? 63 : 62);
       var inner = buildIPv4Bytes('203.0.113.10', '192.0.2.50', 253, innerTtl, innerTotal, 0x1A2B);
       var innerBits = inner.bytes.map(pad8).join('');
 
       var segments = [];
-      var hasOuter = (stageNum === 2 || stageNum === 3);
+      var hasOuter = (stageNum === 4 || stageNum === 5);
       var outer = null;
 
       if (hasOuter) {
@@ -1762,8 +1950,13 @@
       bitsPerSec: 85
     };
 
+    var rfCanvas = document.getElementById('s3-rf-wave');
+    var rfCtx = rfCanvas ? rfCanvas.getContext('2d') : null;
     var waveCanvas = document.getElementById('s3-nrzl-wave');
     var wCtx = waveCanvas ? waveCanvas.getContext('2d') : null;
+    var fullCanvas = document.getElementById('s3-full-wave');
+    var fCtx = fullCanvas ? fullCanvas.getContext('2d') : null;
+    var rfPhase = 0;
 
     function getActiveMessage() {
       var mipInp = document.getElementById('mip-input');
@@ -1773,10 +1966,13 @@
     }
 
     function highlightStageCard(stageNum) {
-      for (var c = 1; c <= 5; c++) {
+      var rowEl = document.getElementById('pkt-transform-flow');
+      var activeEl = null;
+      for (var c = 1; c <= 7; c++) {
         var cardEl = document.getElementById('pkt-card-' + c);
         if (!cardEl) continue;
         if (c === stageNum) {
+          activeEl = cardEl;
           cardEl.classList.add('is-active-step');
           cardEl.style.borderColor = '#00d2ff';
           cardEl.style.boxShadow = '0 0 24px rgba(0, 210, 255, 0.75), inset 0 0 12px rgba(0, 210, 255, 0.25)';
@@ -1787,6 +1983,10 @@
           cardEl.style.boxShadow = '';
           cardEl.style.transform = '';
         }
+      }
+      if (rowEl && activeEl) {
+        var targetLeft = activeEl.offsetLeft - (rowEl.clientWidth / 2) + (activeEl.offsetWidth / 2);
+        rowEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
       }
       var d1 = document.getElementById('blk-data-text');
       var d2 = document.getElementById('blk-data-text2');
@@ -1802,18 +2002,25 @@
       var tyEl = document.getElementById('s3-tele-type');
       var hdEl = document.getElementById('s3-tele-hdr');
       var segEl = document.getElementById('s3-packet-segments');
+      var fullSubEl = document.getElementById('s3-full-wave-sub');
 
       if (!pkt || pkt.error) {
-        if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 5 \u2013 ' + meta.name;
+        if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 7 \u2013 ' + meta.name;
         if (tyEl) tyEl.textContent = pkt && pkt.error ? 'Invalid ASCII Input' : 'Waiting for Transmission Message (0 bytes / 0 bits)';
         if (hdEl) hdEl.innerHTML = '<span style="color:#fda4af;">' + escapeHtml((pkt && pkt.error) || 'Enter a message in Network Configuration above.') + '</span>';
         if (segEl) segEl.innerHTML = '';
+        if (fullSubEl) fullSubEl.innerHTML = '(Original Packet)<br>Header + Payload';
         updateBitTelemetry();
         return;
       }
 
-      if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 5 \u2013 ' + meta.name;
+      if (stEl) stEl.textContent = 'Stage ' + meta.num + ' / 7 \u2013 ' + meta.name;
       if (tyEl) tyEl.textContent = meta.type + ' (' + (pkt.fullBits.length / 8) + ' bytes / ' + pkt.fullBits.length + ' bits)';
+      if (fullSubEl) {
+        fullSubEl.innerHTML = pkt.hasOuter
+          ? '(After Encapsulation)<br>Outer + Original + Payload'
+          : (s3State.stage === 6 ? '(After Decapsulation)<br>Original + Payload' : '(Original Packet)<br>Header + Payload');
+      }
       if (hdEl) {
         hdEl.innerHTML = pkt.hasOuter
           ? '<b>Outer:</b> 192.0.2.1 &rarr; 198.51.100.1 | Proto: 4 | TTL: 64 | Len: ' + pkt.outerTotal + 'B | Cksum: ' + pkt.outer.checksum +
@@ -1866,16 +2073,83 @@
       if (bRun) bRun.disabled = !hasValid || (s3State.running && !s3State.paused);
       if (bPause) bPause.disabled = !s3State.running || s3State.paused;
       if (bPrev) bPrev.disabled = s3State.stage <= 1;
-      if (bNext) bNext.disabled = s3State.stage >= 5;
+      if (bNext) bNext.disabled = s3State.stage >= 7;
+    }
+
+    function sizeCanvas(cvs, ctx, hPx) {
+      if (!cvs || !ctx) return;
+      var dpr = window.devicePixelRatio || 1;
+      var w = cvs.clientWidth || 640;
+      cvs.width = w * dpr;
+      cvs.height = hPx * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function resizeWave() {
-      if (!waveCanvas || !wCtx) return;
+      sizeCanvas(rfCanvas, rfCtx, 74);
+      sizeCanvas(waveCanvas, wCtx, 82);
+      sizeCanvas(fullCanvas, fCtx, 76);
+    }
+
+    function drawRfWave() {
+      if (!rfCanvas || !rfCtx) return;
       var dpr = window.devicePixelRatio || 1;
-      var w = waveCanvas.clientWidth || 640;
-      waveCanvas.width = w * dpr;
-      waveCanvas.height = 150 * dpr;
-      wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var w = rfCanvas.width / dpr;
+      var h = rfCanvas.height / dpr;
+      rfCtx.clearRect(0, 0, w, h);
+
+      if (!s3State.packet || s3State.packet.error || !s3State.packet.fullBits.length) {
+        rfCtx.fillStyle = '#64748b';
+        rfCtx.font = '600 11px sans-serif';
+        rfCtx.textAlign = 'center';
+        rfCtx.fillText('Carrier + Modulated RF Signal waiting for ASCII message...', w / 2, h / 2 + 4);
+        return;
+      }
+
+      var bits = s3State.packet.fullBits;
+      var total = bits.length;
+      var curIdx = Math.min(Math.floor(s3State.bitCursor), total);
+      var winSize = Math.min(20, total);
+      var winStart = total > winSize ? Math.max(0, Math.min(curIdx - Math.floor(winSize * 0.45), total - winSize)) : 0;
+      var winEnd = winStart + winSize;
+      var startX = 16, bitW = (w - 32) / winSize, midY = h * 0.56;
+
+      // Bit markers along top
+      for (var i = winStart; i < winEnd; i++) {
+        var bx = startX + (i - winStart) * bitW;
+        var bv = bits.charAt(i);
+        rfCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        rfCtx.lineWidth = 1;
+        rfCtx.beginPath(); rfCtx.moveTo(bx, 18); rfCtx.lineTo(bx, h - 6); rfCtx.stroke();
+        rfCtx.fillStyle = i <= curIdx ? '#fde047' : '#94a3b8';
+        rfCtx.font = 'bold 10px monospace';
+        rfCtx.textAlign = 'center';
+        rfCtx.fillText(bv, bx + bitW / 2, 13);
+      }
+
+      // 1. Carrier Wave (continuous cyan sine)
+      rfCtx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+      rfCtx.lineWidth = 1.5;
+      rfCtx.beginPath();
+      for (var px = startX; px <= w - 16; px += 2) {
+        var cy = midY + Math.sin((px * 0.14) - rfPhase) * (h * 0.24);
+        if (px === startX) rfCtx.moveTo(px, cy); else rfCtx.lineTo(px, cy);
+      }
+      rfCtx.stroke();
+
+      // 2. Modulated Signal (magenta ASK/PSK envelope driven by actual bits)
+      rfCtx.strokeStyle = '#e879f9';
+      rfCtx.lineWidth = 2;
+      rfCtx.beginPath();
+      for (var px2 = startX; px2 <= w - 16; px2 += 2) {
+        var slotIdx = Math.min(winSize - 1, Math.max(0, Math.floor((px2 - startX) / bitW)));
+        var bit = bits.charAt(winStart + slotIdx);
+        var amp = (bit === '1') ? (h * 0.30) : (h * 0.11);
+        var freq = (bit === '1') ? 0.24 : 0.12;
+        var my = midY + Math.sin((px2 * freq) - rfPhase * 1.4) * amp;
+        if (px2 === startX) rfCtx.moveTo(px2, my); else rfCtx.lineTo(px2, my);
+      }
+      rfCtx.stroke();
     }
 
     function drawNrzlWaveform() {
@@ -1887,7 +2161,7 @@
 
       if (!s3State.packet || s3State.packet.error || !s3State.packet.fullBits.length) {
         wCtx.fillStyle = '#94a3b8';
-        wCtx.font = '600 13px sans-serif';
+        wCtx.font = '600 12px sans-serif';
         wCtx.textAlign = 'center';
         wCtx.fillText((s3State.packet && s3State.packet.error) || 'Enter an ASCII message in Network Configuration above to generate the NRZ-L bitstream.', w / 2, h / 2 + 4);
         return;
@@ -1895,56 +2169,29 @@
 
       var bits = s3State.packet.fullBits;
       var total = bits.length;
-
       var curIdx = Math.min(Math.floor(s3State.bitCursor), total);
-      var winSize = Math.min(36, total);
-      var winStart = 0;
-      if (total > winSize) {
-        winStart = Math.max(0, Math.min(curIdx - Math.floor(winSize * 0.45), total - winSize));
-      }
+      var winSize = Math.min(28, total);
+      var winStart = total > winSize ? Math.max(0, Math.min(curIdx - Math.floor(winSize * 0.45), total - winSize)) : 0;
       var winEnd = winStart + winSize;
 
-      // Top Segment Progress Map across full packet
-      var barX = 36, barW = w - 52, barY = 8, barH = 12;
-      var segOffset = 0;
-      s3State.packet.segments.forEach(function (seg) {
-        var sx = barX + (segOffset / total) * barW;
-        var sw = (seg.bits.length / total) * barW;
-        wCtx.fillStyle = seg.type === 'outer' ? 'rgba(192, 132, 252, 0.35)' : (seg.type === 'inner' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(52, 211, 153, 0.35)');
-        wCtx.fillRect(sx, barY, Math.max(1, sw - 1), barH);
-        wCtx.fillStyle = '#e2e8f0';
-        wCtx.font = 'bold 9px sans-serif';
-        wCtx.textAlign = 'center';
-        if (sw > 42) {
-          var shortLbl = seg.type === 'outer' ? 'Outer IP' : (seg.type === 'inner' ? 'Inner IP' : 'Payload');
-          wCtx.fillText(shortLbl, sx + sw / 2, barY + 9);
-        }
-        segOffset += seg.bits.length;
-      });
-      // Progress fill on top bar
-      wCtx.fillStyle = 'rgba(0, 240, 255, 0.45)';
-      wCtx.fillRect(barX, barY + barH - 3, (curIdx / total) * barW, 3);
+      var startX = 28;
+      var bitW = (w - startX - 12) / winSize;
+      var highY = 16;
+      var lowY = h - 22;
 
-      var startX = 36;
-      var bitW = (w - startX - 16) / winSize;
-      var highY = 44;
-      var lowY = h - 30;
-
-      // Axis Labels
       wCtx.fillStyle = '#94a3b8';
-      wCtx.font = 'bold 11px monospace';
+      wCtx.font = 'bold 10px monospace';
       wCtx.textAlign = 'right';
-      wCtx.fillText('1', 26, highY + 4);
-      wCtx.fillText('0', 26, lowY + 4);
+      wCtx.fillText('1', 20, highY + 4);
+      wCtx.fillText('0', 20, lowY + 4);
 
       wCtx.strokeStyle = 'rgba(255,255,255,0.08)';
       wCtx.lineWidth = 1;
       wCtx.beginPath();
-      wCtx.moveTo(startX, highY); wCtx.lineTo(w - 16, highY);
-      wCtx.moveTo(startX, lowY);  wCtx.lineTo(w - 16, lowY);
+      wCtx.moveTo(startX, highY); wCtx.lineTo(w - 12, highY);
+      wCtx.moveTo(startX, lowY);  wCtx.lineTo(w - 12, lowY);
       wCtx.stroke();
 
-      // Bit boundaries & labels
       for (var i = winStart; i < winEnd; i++) {
         var slot = i - winStart;
         var bx = startX + slot * bitW;
@@ -1953,69 +2200,127 @@
         var isActive = (i === curIdx && curIdx < total);
         var isTx = (i < curIdx);
 
-        // Vertical bit interval boundary
         wCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
         wCtx.lineWidth = 1;
-        wCtx.beginPath();
-        wCtx.moveTo(bx, highY - 10);
-        wCtx.lineTo(bx, lowY + 12);
-        wCtx.stroke();
+        wCtx.beginPath(); wCtx.moveTo(bx, highY - 6); wCtx.lineTo(bx, lowY + 8); wCtx.stroke();
 
-        // Active bit highlight column
         if (isActive) {
           wCtx.fillStyle = 'rgba(0, 240, 255, 0.16)';
-          wCtx.fillRect(bx, highY - 10, bitW, (lowY - highY) + 22);
+          wCtx.fillRect(bx, highY - 6, bitW, (lowY - highY) + 14);
         }
 
-        // NRZ-L Signal Line
         wCtx.lineWidth = isActive ? 3.2 : 2.3;
         wCtx.strokeStyle = isTx || isActive ? '#00d2ff' : '#c084fc';
-        wCtx.beginPath();
-        wCtx.moveTo(bx, y);
-        wCtx.lineTo(bx + bitW, y);
-        wCtx.stroke();
+        wCtx.beginPath(); wCtx.moveTo(bx, y); wCtx.lineTo(bx + bitW, y); wCtx.stroke();
 
         if (i < winEnd - 1) {
           var nextVal = bits.charAt(i + 1);
           if (nextVal !== bitVal) {
             var nextY = (nextVal === '1') ? highY : lowY;
-            wCtx.beginPath();
-            wCtx.moveTo(bx + bitW, y);
-            wCtx.lineTo(bx + bitW, nextY);
-            wCtx.stroke();
+            wCtx.beginPath(); wCtx.moveTo(bx + bitW, y); wCtx.lineTo(bx + bitW, nextY); wCtx.stroke();
           }
         }
 
-        // Bit value label
         wCtx.fillStyle = isActive ? '#ffffff' : (isTx ? '#67e8f9' : '#d8b4fe');
         wCtx.font = isActive ? 'bold 11px monospace' : '10px monospace';
         wCtx.textAlign = 'center';
-        wCtx.fillText(bitVal, bx + bitW / 2, h - 10);
+        wCtx.fillText(bitVal, bx + bitW / 2, h - 6);
       }
 
-      // Active transmitting cursor line
       if (curIdx >= winStart && curIdx < winEnd) {
         var cx = startX + (curIdx - winStart) * bitW;
         wCtx.strokeStyle = '#ffffff';
         wCtx.setLineDash([4, 3]);
         wCtx.lineWidth = 1.5;
-        wCtx.beginPath();
-        wCtx.moveTo(cx, highY - 12);
-        wCtx.lineTo(cx, lowY + 12);
-        wCtx.stroke();
+        wCtx.beginPath(); wCtx.moveTo(cx, highY - 8); wCtx.lineTo(cx, lowY + 8); wCtx.stroke();
         wCtx.setLineDash([]);
       }
     }
 
+    function drawFullPacketWave() {
+      if (!fullCanvas || !fCtx) return;
+      var dpr = window.devicePixelRatio || 1;
+      var w = fullCanvas.width / dpr;
+      var h = fullCanvas.height / dpr;
+      fCtx.clearRect(0, 0, w, h);
+
+      if (!s3State.packet || s3State.packet.error || !s3State.packet.fullBits.length) {
+        fCtx.fillStyle = '#64748b';
+        fCtx.font = '600 11px sans-serif';
+        fCtx.textAlign = 'center';
+        fCtx.fillText('Full Packet Bitstream Structure waiting for ASCII message...', w / 2, h / 2 + 4);
+        return;
+      }
+
+      var bits = s3State.packet.fullBits;
+      var total = bits.length;
+      var curIdx = Math.min(Math.floor(s3State.bitCursor), total);
+      var startX = 12, barW = w - 24, barY = 4, barH = 18;
+      var segOffset = 0;
+
+      // Top Segment Pills: Outer IP (Purple), Original IP (Cyan), Payload (Green)
+      s3State.packet.segments.forEach(function (seg) {
+        var sx = startX + (segOffset / total) * barW;
+        var sw = Math.max(2, (seg.bits.length / total) * barW - 3);
+        var fillC = seg.type === 'outer' ? 'rgba(139, 92, 246, 0.35)' : (seg.type === 'inner' ? 'rgba(56, 189, 248, 0.32)' : 'rgba(16, 185, 129, 0.32)');
+        var strokeC = seg.type === 'outer' ? '#a855f7' : (seg.type === 'inner' ? '#38bdf8' : '#34d399');
+        fCtx.fillStyle = fillC;
+        fCtx.strokeStyle = strokeC;
+        fCtx.lineWidth = 1.2;
+        fCtx.beginPath();
+        fCtx.roundRect ? fCtx.roundRect(sx, barY, sw, barH, 8) : fCtx.rect(sx, barY, sw, barH);
+        fCtx.fill(); fCtx.stroke();
+
+        fCtx.fillStyle = '#f8fafc';
+        fCtx.font = 'bold 10px sans-serif';
+        fCtx.textAlign = 'center';
+        if (sw > 78) {
+          var lbl = seg.type === 'outer' ? ('Outer IP (' + seg.bits.length + 'b)') : (seg.type === 'inner' ? ('Original IP (' + seg.bits.length + 'b)') : ('Payload (' + seg.bits.length + 'b)'));
+          fCtx.fillText(lbl, sx + sw / 2, barY + 12.5);
+        }
+
+        // Waveform across full packet colored by segment
+        var segBits = seg.bits;
+        var hiY = 32, loY = h - 10;
+        var step = Math.max(1, Math.floor(segBits.length / Math.max(12, Math.floor(sw / 3))));
+        fCtx.strokeStyle = strokeC;
+        fCtx.lineWidth = 1.8;
+        fCtx.beginPath();
+        for (var bi = 0; bi < segBits.length; bi += step) {
+          var bx = sx + (bi / segBits.length) * sw;
+          var nx = sx + (Math.min(segBits.length, bi + step) / segBits.length) * sw;
+          var y = segBits.charAt(bi) === '1' ? hiY : loY;
+          if (bi === 0) fCtx.moveTo(bx, y); else fCtx.lineTo(bx, y);
+          fCtx.lineTo(nx, y);
+        }
+        fCtx.stroke();
+        segOffset += seg.bits.length;
+      });
+
+      // Global progress cursor
+      var curX = startX + (curIdx / total) * barW;
+      fCtx.strokeStyle = '#ffffff';
+      fCtx.setLineDash([3, 3]);
+      fCtx.lineWidth = 1.5;
+      fCtx.beginPath(); fCtx.moveTo(curX, barY + barH + 2); fCtx.lineTo(curX, h - 4); fCtx.stroke();
+      fCtx.setLineDash([]);
+    }
+
+    function drawAllWaves() {
+      drawRfWave();
+      drawNrzlWaveform();
+      drawFullPacketWave();
+    }
+
     function rebuildStage(stageNum, resetCursor) {
-      s3State.stage = Math.max(1, Math.min(5, stageNum));
+      s3State.stage = Math.max(1, Math.min(7, stageNum));
       s3State.msg = getActiveMessage();
       s3State.packet = serializeMobileIPPacket(s3State.stage, s3State.msg);
       if (resetCursor) s3State.bitCursor = 0;
       highlightStageCard(s3State.stage);
       renderPacketDetails();
       updateControlButtons();
-      drawNrzlWaveform();
+      drawAllWaves();
     }
 
     function stopAnim() {
@@ -2035,10 +2340,11 @@
       var dt = Math.min((ts - s3State.lastTs) / 1000, 0.08);
       s3State.lastTs = ts;
       s3State.bitCursor += dt * s3State.bitsPerSec;
+      rfPhase += dt * 10;
 
       var total = s3State.packet ? s3State.packet.fullBits.length : 0;
       if (s3State.bitCursor >= total) {
-        if (s3State.stage < 5) {
+        if (s3State.stage < 7) {
           rebuildStage(s3State.stage + 1, true);
         } else {
           s3State.bitCursor = total;
@@ -2046,7 +2352,7 @@
           s3State.paused = false;
           updateBitTelemetry();
           updateControlButtons();
-          drawNrzlWaveform();
+          drawAllWaves();
           // Briefly preserve completed state, then return to initial state ready for another RUN
           s3State.resetTimerId = setTimeout(function () {
             s3State.resetTimerId = 0;
@@ -2058,7 +2364,7 @@
         }
       } else {
         updateBitTelemetry();
-        drawNrzlWaveform();
+        drawAllWaves();
       }
       s3State.rafId = requestAnimationFrame(tick);
     }
@@ -2120,7 +2426,7 @@
       rebuildStage(s3State.stage + 1, true);
     });
 
-    for (var c = 1; c <= 5; c++) {
+    for (var c = 1; c <= 7; c++) {
       (function (stNum) {
         var card = document.getElementById('pkt-card-' + stNum);
         if (card) {
@@ -2132,7 +2438,7 @@
       })(c);
     }
 
-    window.addEventListener('resize', function () { resizeWave(); drawNrzlWaveform(); });
+    window.addEventListener('resize', function () { resizeWave(); drawAllWaves(); });
     resizeWave();
     rebuildStage(1, true);
   })();
