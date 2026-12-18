@@ -179,6 +179,107 @@
       </div>
     </section>
 
+    <!-- SECTION 3: PROJECT BY -->
+    <section class="lab-panel-dark" aria-labelledby="aim-project-by-title">
+      <h2 id="aim-project-by-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        PROJECT BY
+      </h2>
+
+      <div class="aim-team-table-wrap">
+        <table class="aim-team-table">
+          <thead>
+            <tr>
+              <th scope="col">Student Name</th>
+              <th scope="col">Registration Number</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SRIRAM. R</td>
+              <td class="aim-reg-num">2401109112</td>
+            </tr>
+            <tr>
+              <td>JEEVARATHINAM. V</td>
+              <td class="aim-reg-num">2401109074</td>
+            </tr>
+            <tr>
+              <td>METHUN BALAJI. D</td>
+              <td class="aim-reg-num">2401109080</td>
+            </tr>
+            <tr>
+              <td>PESALA JARUSHA</td>
+              <td class="aim-reg-num">2401109090</td>
+            </tr>
+            <tr>
+              <td>PRAJANA DEVY. V</td>
+              <td class="aim-reg-num">2401109094</td>
+            </tr>
+            <tr>
+              <td>SUJITHA. T</td>
+              <td class="aim-reg-num">2401109115</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <style>
+      .aim-team-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 14px;
+        border: 1px solid rgba(0, 210, 255, 0.25);
+        background: rgba(4, 12, 34, 0.65);
+      }
+      .aim-team-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      .aim-team-table thead th {
+        padding: 14px 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--lab-cyan);
+        background: rgba(0, 210, 255, 0.08);
+        border-bottom: 1.5px solid rgba(0, 210, 255, 0.28);
+      }
+      .aim-team-table tbody td {
+        padding: 13px 20px;
+        font-size: 0.98rem;
+        font-weight: 500;
+        color: #f1f5f9;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .aim-team-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .aim-team-table tbody tr:hover {
+        background: rgba(0, 210, 255, 0.05);
+      }
+      .aim-team-table .aim-reg-num {
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: #7dd3fc;
+      }
+      @media (max-width: 600px) {
+        .aim-team-table thead th,
+        .aim-team-table tbody td {
+          padding: 11px 14px;
+          font-size: 0.88rem;
+        }
+      }
+    </style>
+
   </main>
 
   <script src="../scripts/global-nav.js"></script>
