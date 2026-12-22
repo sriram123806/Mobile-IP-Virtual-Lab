@@ -90,7 +90,7 @@ function submitMsg(){
   hardReset();S.chars=r.chars;S.msg=m;
   $('mip-bits').innerHTML=r.chars.map(function(c,i){return '<div class="mip-bit" data-i="'+i+'"><b>'+(c.ch===' '?'&#9251;':c.ch.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b>'+c.bin+'<br><small>ASCII '+c.code+'</small></div>';}).join('');
   say('mip-text-msg','Message "'+m+'" converted: '+r.chars.length+' bytes, '+r.chars.length*8+' bits.','mip-good');
-  $('mip-wave-note').textContent='Showing '+r.chars.length*8+' bits. Cyan = already transmitted.';updateAll();}
+  var wn=$('mip-wave-note');if(wn)wn.textContent='Showing '+r.chars.length*8+' bits. Cyan = already transmitted.';updateAll();}
 
 /* ---------- animation engine (single rAF loop) ---------- */
 function ready(){if(!S.sel){say('mip-run-msg','Confirm HA, CN and FA locations first.','mip-err');return false;}

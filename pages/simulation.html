@@ -10,8 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles/global.css">
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <style>
     /* Clean white page title */
     .lab-page-title {
@@ -441,15 +439,100 @@
       box-shadow: 0 0 16px rgba(5,150,105,0.9);
     }
 
-    /* Leaflet Map */
-    #mip-leaflet-map {
-      height: 480px;
+    /* Local Offline Geographical Map */
+    .mip-local-map-viewport {
+      position: relative;
       width: 100%;
+      height: 540px;
       border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      background: #cfe9f7;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
       overflow: hidden;
-      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .mip-local-map-viewport.is-dragging {
+      cursor: grabbing;
+    }
+    @media (max-width: 640px) {
+      .mip-local-map-viewport {
+        height: 420px;
+      }
+    }
+    .mip-local-map-stage {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 1280 / 1590;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .mip-local-map-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .mip-local-map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .mip-local-pkt-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+    .mip-local-pkt-anchor {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .mip-map-zoom-controls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mip-map-zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(8, 20, 52, 0.88);
+      color: #e0f2fe;
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .mip-map-zoom-btn:hover {
+      background: rgba(14, 165, 233, 0.9);
+      color: #ffffff;
+    }
+    .mip-tunnel-dash {
+      stroke-dasharray: 22 14;
+      animation: mipTunnelDash 1.2s linear infinite;
+    }
+    @keyframes mipTunnelDash {
+      to { stroke-dashoffset: -36; }
     }
     #mip-map { display: none !important; }
 
@@ -1192,17 +1275,29 @@
       <h2 id="sec2-sim-h">Live Packet Simulation &amp; Geographical Routing</h2>
 
       <div class="sim-sec2-grid">
-        <!-- Left Side: Leaflet Geographical Map -->
+        <!-- Left Side: Local Offline Tamil Nadu Geographical Map -->
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">Tamil Nadu Geographical Map</h3>
-            <div style="display:flex;gap:8px;font-size:0.75rem;font-weight:700;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.75rem;font-weight:700;">
               <span style="background:rgba(14,165,233,0.2);border:1px solid #38bdf8;color:#e0f2fe;padding:2px 8px;border-radius:999px;">CN</span>
               <span style="background:rgba(245,158,11,0.2);border:1px solid #fbbf24;color:#fef3c7;padding:2px 8px;border-radius:999px;">HA</span>
               <span style="background:rgba(168,85,247,0.2);border:1px solid #c084fc;color:#f3e8ff;padding:2px 8px;border-radius:999px;">FA</span>
+              <span style="background:rgba(16,185,129,0.22);border:1px solid #34d399;color:#d1fae5;padding:2px 8px;border-radius:999px;">MN</span>
             </div>
           </div>
-          <div id="mip-leaflet-map"></div>
+          <div id="mip-local-map-viewport" class="mip-local-map-viewport" aria-label="Interactive Tamil Nadu Geographical Map">
+            <div class="mip-map-zoom-controls" aria-label="Map Zoom Controls">
+              <button type="button" class="mip-map-zoom-btn" id="mip-zoom-in" title="Zoom In">+</button>
+              <button type="button" class="mip-map-zoom-btn" id="mip-zoom-out" title="Zoom Out">&minus;</button>
+              <button type="button" class="mip-map-zoom-btn" id="mip-zoom-reset" title="Reset View" style="font-size:0.72rem;">&#8634;</button>
+            </div>
+            <div id="mip-local-map-stage" class="mip-local-map-stage">
+              <img id="mip-local-map-img" class="mip-local-map-img" src="../assets/maps/tamilnadu_map.jpeg" alt="Tamil Nadu Geographical Map" draggable="false">
+              <svg id="mip-local-map-svg" class="mip-local-map-svg" viewBox="0 0 1280 1590" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+              <div id="mip-local-pkt-layer" class="mip-local-pkt-layer"></div>
+            </div>
+          </div>
           <!-- Hidden SVG kept for simulation.js compatibility -->
           <svg id="mip-map" viewBox="0 0 520 640" role="img" aria-hidden="true" style="display:none;"></svg>
         </div>
@@ -1560,102 +1655,210 @@
 
   </main>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- LEAFLET TAMIL NADU MAP LOGIC -->
+  <!-- LOCAL OFFLINE TAMIL NADU MAP LOGIC (1280 x 1590 coordinate space) -->
   <script>
   (function(){
-    var CITY_COORDS = {
-      'Chennai':     [13.0827, 80.2707],
-      'Coimbatore':  [11.0168, 76.9558],
-      'Madurai':     [9.9252,  78.1198],
-      'Trichy':      [10.7905, 78.7047],
-      'Salem':       [11.6643, 78.1460],
-      'Tirunelveli': [8.7139,  77.7567],
-      'Vellore':     [12.9165, 79.1325],
-      'Erode':       [11.3410, 77.7172],
-      'Thanjavur':   [10.7870, 79.1378],
-      'Dindigul':    [10.3673, 77.9803],
-      'Kanyakumari': [8.0883,  77.5385],
-      'Ooty':        [11.4102, 76.6950],
-      'Tiruppur':    [11.1085, 77.3411],
-      'Karur':       [10.9601, 78.0766],
-      'Namakkal':    [11.2342, 78.1673]
+    var MAP_W = 1280;
+    var MAP_H = 1590;
+
+    // Exact pixel coordinates on assets/maps/tamilnadu_map.jpeg (1280 x 1590)
+    var CITY_POINTS = {
+      'Chennai':                [1120, 150],
+      'Coimbatore':             [215,  780],
+      'Madurai':                [495,  1040],
+      'Tiruchirappalli':        [670,  745],
+      'Trichy':                 [670,  745],
+      'Salem':                  [545,  535],
+      'Tirunelveli':            [385,  1390],
+      'Kanyakumari':            [325,  1495],
+      'Vellore':                [775,  210],
+      'Thanjavur':              [795,  790],
+      'Kumbakonam':             [865,  735],
+      'Erode':                  [350,  580],
+      'Thoothukudi':            [520,  1310],
+      'Rameswaram':             [825,  1200],
+      'Udhagamandalam (Ooty)':  [145,  610],
+      'Ooty':                   [145,  610],
+      'Hosur':                  [465,  255],
+      'Cuddalore':              [915,  585],
+      'Dindigul':               [475,  905],
+      'Nagercoil':              [295,  1465],
+      'Tiruppur':               [335,  765],
+      'Karur':                  [555,  760],
+      'Namakkal':               [555,  650]
     };
-    var cityNames = Object.keys(CITY_COORDS);
 
-    // Initialize Leaflet map centered on Tamil Nadu
-    var leafletMap = L.map('mip-leaflet-map').setView([11.1271, 78.6569], 7);
-    window._mipLeafletMap = leafletMap;
+    var viewport = document.getElementById('mip-local-map-viewport');
+    var stage = document.getElementById('mip-local-map-stage');
+    var svgLayer = document.getElementById('mip-local-map-svg');
+    var pktLayer = document.getElementById('mip-local-pkt-layer');
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 18
-    }).addTo(leafletMap);
+    // Pan & Zoom state
+    var zoom = 1;
+    var panX = 0;
+    var panY = 0;
+    var dragging = false;
+    var dragStartX = 0;
+    var dragStartY = 0;
 
-    function coloredIcon(color, label) {
-      return L.divIcon({
-        className: '',
-        html: '<div style="width:30px;height:30px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;">' + label + '</div>',
-        iconSize:   [30, 30],
-        iconAnchor: [15, 15],
-        popupAnchor:[0, -18]
-      });
+    function applyTransform() {
+      if (!stage) return;
+      if (zoom <= 1) {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+      } else {
+        var maxPanX = (viewport.clientWidth * (zoom - 1)) / 2 + 40;
+        var maxPanY = (viewport.clientHeight * (zoom - 1)) / 2 + 40;
+        panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+        panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+      }
+      stage.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoom + ')';
     }
 
-    var NODE_COLORS = { CN: '#2563eb', HA: '#f59e0b', FA: '#7c3aed' };
-    var markers  = { CN: null, HA: null, FA: null };
-    var routeLine = null;
-    var tunnelLine = null;
-    var packetMarker = null;
+    function setZoom(next) {
+      zoom = Math.max(1, Math.min(2.8, next));
+      applyTransform();
+    }
+
+    var zIn = document.getElementById('mip-zoom-in');
+    var zOut = document.getElementById('mip-zoom-out');
+    var zReset = document.getElementById('mip-zoom-reset');
+    if (zIn) zIn.addEventListener('click', function() { setZoom(zoom + 0.35); });
+    if (zOut) zOut.addEventListener('click', function() { setZoom(zoom - 0.35); });
+    if (zReset) zReset.addEventListener('click', function() { zoom = 1; panX = 0; panY = 0; applyTransform(); });
+
+    if (viewport) {
+      viewport.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        setZoom(zoom + (e.deltaY < 0 ? 0.2 : -0.2));
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', function(e) {
+        if (e.target && e.target.closest('.mip-map-zoom-controls')) return;
+        dragging = true;
+        dragStartX = e.clientX - panX;
+        dragStartY = e.clientY - panY;
+        viewport.classList.add('is-dragging');
+        if (viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId);
+      });
+      viewport.addEventListener('pointermove', function(e) {
+        if (!dragging) return;
+        panX = e.clientX - dragStartX;
+        panY = e.clientY - dragStartY;
+        applyTransform();
+      });
+      function endDrag() {
+        dragging = false;
+        viewport.classList.remove('is-dragging');
+      }
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+    }
+
+    var NODE_COLORS = { CN: '#2563eb', HA: '#f59e0b', FA: '#7c3aed', MN: '#10b981' };
+    var currentPts = { CN: null, HA: null, FA: null, MN: null };
     var lastPacketStage = -99;
+    var pktAnchor = null;
+
+    function svgEl(tag, attrs, text) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      if (text != null) el.textContent = text;
+      return el;
+    }
+
+    function computeMnPoint(faPt) {
+      var ox = faPt[0] > 980 ? -95 : 95;
+      var oy = faPt[1] > 1420 ? -85 : 85;
+      return [
+        Math.max(70, Math.min(MAP_W - 70, faPt[0] + ox)),
+        Math.max(70, Math.min(MAP_H - 70, faPt[1] + oy))
+      ];
+    }
 
     window.updateMipMap = function(cnCity, haCity, faCity) {
-      var cities = { CN: cnCity, HA: haCity, FA: faCity };
-      ['CN','HA','FA'].forEach(function(role) {
-        if (markers[role]) { leafletMap.removeLayer(markers[role]); markers[role] = null; }
+      if (!svgLayer) return;
+      svgLayer.innerHTML = '';
+
+      var pCN = CITY_POINTS[cnCity] || null;
+      var pHA = CITY_POINTS[haCity] || null;
+      var pFA = CITY_POINTS[faCity] || null;
+      var pMN = pFA ? computeMnPoint(pFA) : null;
+
+      currentPts = { CN: pCN, HA: pHA, FA: pFA, MN: pMN };
+      if (!pCN || !pHA || !pFA) return;
+
+      // 1. CN -> HA normal IP route
+      svgLayer.appendChild(svgEl('line', {
+        x1: pCN[0], y1: pCN[1], x2: pHA[0], y2: pHA[1],
+        stroke: '#2563eb', 'stroke-width': 9, 'stroke-dasharray': '18 12',
+        'stroke-linecap': 'round', opacity: '0.9'
+      }));
+
+      // 2. HA -> FA encapsulated IP-in-IP tunnel
+      svgLayer.appendChild(svgEl('line', {
+        x1: pHA[0], y1: pHA[1], x2: pFA[0], y2: pFA[1],
+        stroke: 'rgba(16, 185, 129, 0.28)', 'stroke-width': 30, 'stroke-linecap': 'round'
+      }));
+      svgLayer.appendChild(svgEl('line', {
+        x1: pHA[0], y1: pHA[1], x2: pFA[0], y2: pFA[1],
+        stroke: '#10b981', 'stroke-width': 11, 'stroke-linecap': 'round',
+        'class': 'mip-tunnel-dash'
+      }));
+
+      // 3. FA -> MN local wireless link
+      svgLayer.appendChild(svgEl('line', {
+        x1: pFA[0], y1: pFA[1], x2: pMN[0], y2: pMN[1],
+        stroke: '#0ea5e9', 'stroke-width': 7, 'stroke-dasharray': '10 10',
+        'stroke-linecap': 'round', opacity: '0.92'
+      }));
+
+      // 4. Draw CN, HA, FA, MN markers
+      var list = [
+        { role: 'CN', pt: pCN, label: cnCity },
+        { role: 'HA', pt: pHA, label: haCity },
+        { role: 'FA', pt: pFA, label: faCity },
+        { role: 'MN', pt: pMN, label: 'Mobile Node' }
+      ];
+
+      list.forEach(function(item) {
+        var g = svgEl('g', {});
+        var x = item.pt[0], y = item.pt[1];
+        var col = NODE_COLORS[item.role];
+
+        g.appendChild(svgEl('circle', {
+          cx: x, cy: y, r: 34,
+          fill: col, stroke: '#ffffff', 'stroke-width': 6
+        }));
+        g.appendChild(svgEl('text', {
+          x: x, y: y + 9,
+          'text-anchor': 'middle',
+          'font-size': '25',
+          'font-weight': '800',
+          'font-family': 'Outfit, sans-serif',
+          fill: '#ffffff'
+        }, item.role));
+
+        // City / node pill label above marker
+        var shortName = item.label.split(' (')[0];
+        var pillW = Math.max(120, shortName.length * 14 + 28);
+        var pillY = y < 120 ? y + 44 : y - 76;
+        g.appendChild(svgEl('rect', {
+          x: x - pillW / 2, y: pillY, width: pillW, height: 34, rx: 10,
+          fill: 'rgba(8, 20, 52, 0.9)', stroke: col, 'stroke-width': 3
+        }));
+        g.appendChild(svgEl('text', {
+          x: x, y: pillY + 23,
+          'text-anchor': 'middle',
+          'font-size': '20',
+          'font-weight': '700',
+          'font-family': 'Outfit, sans-serif',
+          fill: '#f8fafc'
+        }, shortName));
+
+        svgLayer.appendChild(g);
       });
-      if (routeLine) { leafletMap.removeLayer(routeLine); routeLine = null; }
-      if (tunnelLine) { leafletMap.removeLayer(tunnelLine); tunnelLine = null; }
-
-      var latlngs = [];
-      var validAll = true;
-
-      ['CN','HA','FA'].forEach(function(role) {
-        var city = cities[role];
-        var coords = CITY_COORDS[city];
-        if (!coords) { validAll = false; return; }
-        var marker = L.marker(coords, {
-          icon: coloredIcon(NODE_COLORS[role], role),
-          title: role + ': ' + city
-        }).addTo(leafletMap);
-        marker.bindPopup('<b>' + role + '</b><br>' + city);
-        markers[role] = marker;
-        latlngs.push(coords);
-      });
-
-      if (validAll && latlngs.length === 3) {
-        // CN to HA Normal route
-        routeLine = L.polyline([latlngs[0], latlngs[1]], {
-          color: '#2563eb',
-          weight: 4,
-          opacity: 0.85,
-          dashArray: '8 6'
-        }).addTo(leafletMap);
-
-        // HA to FA Vibrant Tunnel
-        tunnelLine = L.polyline([latlngs[1], latlngs[2]], {
-          color: '#10b981',
-          weight: 7,
-          opacity: 0.95,
-          dashArray: '10 6',
-          lineCap: 'round',
-          className: 'leaflet-tunnel-line'
-        }).addTo(leafletMap);
-
-        leafletMap.fitBounds(L.latLngBounds(latlngs), { padding: [40, 40] });
-      }
     };
 
     function getPacketHtmlForStage(st, msg) {
@@ -1663,13 +1866,11 @@
       if (displayMsg.length > 8) displayMsg = displayMsg.substring(0, 8) + '...';
 
       if (st <= 1) {
-        // Stage 0 & 1: Original Packet moving CN -> HA
         return '<div class="map-pkt-badge map-pkt-orig">' +
                  '<span style="background:#38bdf8;color:#082f49;padding:1px 4px;border-radius:4px;margin-right:4px;font-size:8px;">IP</span>' +
                  '<span>' + displayMsg + '</span>' +
                '</div>';
       } else if (st === 2) {
-        // Stage 2: Encapsulation at HA (adding outer header)
         return '<div class="map-pkt-badge map-pkt-encap">' +
                  '<div style="background:#f43f5e;padding:1px 5px;border-radius:4px;font-size:7.5px;line-height:1.2;">+ Outer IP (Tunnel)</div>' +
                  '<div style="display:flex;align-items:center;gap:3px;margin-top:1px;">' +
@@ -1678,7 +1879,6 @@
                  '</div>' +
                '</div>';
       } else if (st === 3) {
-        // Stage 3: Encapsulated packet inside vibrant tunnel
         return '<div class="map-pkt-badge map-pkt-tunnel">' +
                  '<div style="background:#059669;padding:1px 5px;border-radius:4px;font-size:7.5px;line-height:1.2;">TUNNEL IP &rarr; FA</div>' +
                  '<div style="display:flex;align-items:center;gap:3px;margin-top:1px;">' +
@@ -1686,7 +1886,6 @@
                  '</div>' +
                '</div>';
       } else if (st === 4) {
-        // Stage 4: Decapsulation at FA (removing outer header)
         return '<div class="map-pkt-badge map-pkt-decap">' +
                  '<div style="background:#7c3aed;padding:1px 5px;border-radius:4px;font-size:7.5px;line-height:1.2;">- Stripping Outer IP</div>' +
                  '<div style="display:flex;align-items:center;gap:3px;margin-top:1px;">' +
@@ -1695,7 +1894,6 @@
                  '</div>' +
                '</div>';
       } else {
-        // Stage 5: Final Delivery to Mobile Node
         return '<div class="map-pkt-badge map-pkt-delivered">' +
                  '<span style="background:#10b981;color:#fff;padding:1px 4px;border-radius:4px;margin-right:4px;font-size:8px;">&#10004; MN</span>' +
                  '<span>' + displayMsg + '</span>' +
@@ -1703,73 +1901,77 @@
       }
     }
 
-    function updateLeafletPacket() {
-      if (!window.MIP_SIM || !window.MIP_SIM.state) return;
+    function updateLocalMapPacket() {
+      if (!window.MIP_SIM || !window.MIP_SIM.state || !pktLayer) return;
       var S = window.MIP_SIM.state;
       if (!S.running && !S.done && S.stage < 0) {
-        if (packetMarker) { leafletMap.removeLayer(packetMarker); packetMarker = null; }
+        pktLayer.innerHTML = '';
+        pktAnchor = null;
         lastPacketStage = -99;
         return;
       }
-      if (!markers.CN || !markers.HA || !markers.FA) return;
-      var pCN = markers.CN.getLatLng();
-      var pHA = markers.HA.getLatLng();
-      var pFA = markers.FA.getLatLng();
-      var lat, lng;
+      var pCN = currentPts.CN, pHA = currentPts.HA, pFA = currentPts.FA, pMN = currentPts.MN;
+      if (!pCN || !pHA || !pFA || !pMN) return;
+
       var t = Math.min(Math.max(S.t || 0, 0), 1);
       var st = S.stage;
+      var px, py;
 
       if (st === 0) {
-        lat = pCN.lat; lng = pCN.lng;
+        px = pCN[0]; py = pCN[1];
       } else if (st === 1) {
-        lat = pCN.lat + (pHA.lat - pCN.lat) * t;
-        lng = pCN.lng + (pHA.lng - pCN.lng) * t;
+        px = pCN[0] + (pHA[0] - pCN[0]) * t;
+        py = pCN[1] + (pHA[1] - pCN[1]) * t;
       } else if (st === 2) {
-        lat = pHA.lat; lng = pHA.lng;
+        px = pHA[0]; py = pHA[1];
       } else if (st === 3) {
-        lat = pHA.lat + (pFA.lat - pHA.lat) * t;
-        lng = pHA.lng + (pFA.lng - pHA.lng) * t;
-      } else if (st >= 4) {
-        lat = pFA.lat; lng = pFA.lng;
+        px = pHA[0] + (pFA[0] - pHA[0]) * t;
+        py = pHA[1] + (pFA[1] - pHA[1]) * t;
+      } else if (st === 4) {
+        px = pFA[0]; py = pFA[1];
+      } else {
+        px = pFA[0] + (pMN[0] - pFA[0]) * t;
+        py = pFA[1] + (pMN[1] - pFA[1]) * t;
       }
 
-      if (lat != null && lng != null) {
-        var pos = [lat, lng];
-        if (!packetMarker || lastPacketStage !== st) {
-          if (packetMarker) leafletMap.removeLayer(packetMarker);
-          var html = getPacketHtmlForStage(st, S.msg);
-          var pIcon = L.divIcon({
-            className: 'mip-leaflet-packet',
-            html: html,
-            iconSize: [80, 32],
-            iconAnchor: [40, 16]
-          });
-          packetMarker = L.marker(pos, { icon: pIcon, zIndexOffset: 2500 }).addTo(leafletMap);
-          lastPacketStage = st;
-        } else {
-          packetMarker.setLatLng(pos);
-        }
+      if (!pktAnchor || lastPacketStage !== st) {
+        pktLayer.innerHTML = '';
+        pktAnchor = document.createElement('div');
+        pktAnchor.className = 'mip-local-pkt-anchor';
+        pktAnchor.innerHTML = getPacketHtmlForStage(st, S.msg);
+        pktLayer.appendChild(pktAnchor);
+        lastPacketStage = st;
       }
+      pktAnchor.style.left = ((px / MAP_W) * 100).toFixed(2) + '%';
+      pktAnchor.style.top  = ((py / MAP_H) * 100).toFixed(2) + '%';
     }
+
     function packetLoop() {
-      updateLeafletPacket();
+      updateLocalMapPacket();
       requestAnimationFrame(packetLoop);
     }
     packetLoop();
 
     function getSelectorCity(id) {
       var sel = document.getElementById(id);
-      if (!sel) return null;
-      var val = sel.value;
-      if (!isNaN(val) && val !== '') return cityNames[parseInt(val, 10)] || null;
-      return CITY_COORDS[val] ? val : null;
+      if (!sel || sel.value === '') return null;
+      var opt = sel.options[sel.selectedIndex];
+      var label = opt ? opt.text.trim() : '';
+      return CITY_POINTS[label] ? label : null;
     }
+
     function onSelectorsChange() {
       var cn = getSelectorCity('mip-sel-cn');
       var ha = getSelectorCity('mip-sel-ha');
       var fa = getSelectorCity('mip-sel-fa');
-      if (cn && ha && fa) { window.updateMipMap(cn, ha, fa); updateSession3NodeLabels(cn, ha, fa); }
+      if (cn && ha && fa) {
+        window.updateMipMap(cn, ha, fa);
+        if (typeof updateSession3NodeLabels === 'function') {
+          updateSession3NodeLabels(cn, ha, fa);
+        }
+      }
     }
+
     ['mip-sel-cn','mip-sel-ha','mip-sel-fa'].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('change', onSelectorsChange);
@@ -1780,7 +1982,6 @@
         setTimeout(onSelectorsChange, 50);
       });
     }
-    setTimeout(function(){ leafletMap.invalidateSize(); }, 400);
   })();
   </script>
 

@@ -86,6 +86,91 @@
   <nav id="lab-nav" data-active="references"></nav>
 
   <main class="lab-wrap">
+    <!-- PTU Institutional Branding Header -->
+    <section class="ptu-brand-banner" aria-label="University Branding">
+      <div class="ptu-brand-logo-wrap">
+        <img src="../assets/icons/ptu_logo.webp" alt="Puducherry Technological University Logo" class="ptu-brand-logo">
+      </div>
+      <div class="ptu-brand-text">
+        <div class="ptu-univ-name">PUDUCHERRY TECHNOLOGICAL UNIVERSITY</div>
+        <div class="ptu-dept-name">Department of Electronics and Communication Engineering</div>
+        <div class="ptu-lab-name">Mobile IP Virtual Lab &ndash; Home Agent and Foreign Agent Tunneling</div>
+      </div>
+    </section>
+    <style>
+      .ptu-brand-banner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: rgba(8, 20, 52, 0.94);
+        border: 1.5px solid rgba(0, 210, 255, 0.45);
+        border-radius: 18px;
+        padding: 14px 24px;
+        margin-bottom: 18px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), 0 0 18px rgba(0, 210, 255, 0.14);
+      }
+      .ptu-brand-logo-wrap {
+        flex-shrink: 0;
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 6px 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ptu-brand-logo {
+        width: 56px;
+        height: auto;
+        display: block;
+      }
+      .ptu-brand-text {
+        flex: 1;
+        text-align: center;
+        padding-right: 68px;
+      }
+      .ptu-univ-name {
+        font-family: var(--lab-font-title);
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+      .ptu-dept-name {
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: var(--lab-cyan);
+        margin-top: 3px;
+      }
+      .ptu-lab-name {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: #cbd5e1;
+        margin-top: 2px;
+      }
+      @media (max-width: 768px) {
+        .ptu-brand-banner {
+          flex-direction: column;
+          text-align: center;
+          padding: 14px 16px;
+          gap: 12px;
+        }
+        .ptu-brand-text {
+          padding-right: 0;
+        }
+        .ptu-univ-name {
+          font-size: 1.1rem;
+        }
+        .ptu-dept-name {
+          font-size: 0.92rem;
+        }
+        .ptu-lab-name {
+          font-size: 0.82rem;
+        }
+      }
+    </style>
+
     <header class="lab-hero"><div class="lab-hero-content">
       <h1 class="lab-page-title">RESULT</h1>
       <p class="lab-page-sub">Experiment Result &amp; Student Learning Outcomes</p>
